@@ -21,6 +21,9 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
         name: "viewport",
         content: "width=device-width, initial-scale=1",
       },
+      {
+        title: "Donutigram",
+      },
     ],
     links: [
       {
@@ -43,7 +46,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       <head>
         <HeadContent />
       </head>
-      <body suppressHydrationWarning>
+      <body suppressHydrationWarning className={"Root"}>
         {children}
         <Scripts />
       </body>
