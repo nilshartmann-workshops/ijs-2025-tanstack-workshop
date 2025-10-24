@@ -18,6 +18,8 @@ export default function NavBar() {
       >
         Donuts
       </Link>
+      <Link to={"/about"}>About</Link>
+      <Link to={"/privacy"}>Privacy</Link>
     </nav>
   );
 }

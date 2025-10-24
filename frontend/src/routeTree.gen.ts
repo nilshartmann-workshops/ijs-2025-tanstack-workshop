@@ -10,12 +10,19 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as DonutsRouteRouteImport } from './routes/donuts/route'
+import { Route as InfosRouteRouteImport } from './routes/_infos/route'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DonutsIndexRouteImport } from './routes/donuts/index'
+import { Route as InfosPrivacyRouteImport } from './routes/_infos/privacy'
+import { Route as InfosAboutRouteImport } from './routes/_infos/about'
 
 const DonutsRouteRoute = DonutsRouteRouteImport.update({
   id: '/donuts',
   path: '/donuts',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InfosRouteRoute = InfosRouteRouteImport.update({
+  id: '/_infos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IndexRoute = IndexRouteImport.update({
@@ -28,32 +35,57 @@ const DonutsIndexRoute = DonutsIndexRouteImport.update({
   path: '/',
   getParentRoute: () => DonutsRouteRoute,
 } as any)
+const InfosPrivacyRoute = InfosPrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => InfosRouteRoute,
+} as any)
+const InfosAboutRoute = InfosAboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => InfosRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/donuts': typeof DonutsRouteRouteWithChildren
+  '/about': typeof InfosAboutRoute
+  '/privacy': typeof InfosPrivacyRoute
   '/donuts/': typeof DonutsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof InfosAboutRoute
+  '/privacy': typeof InfosPrivacyRoute
   '/donuts': typeof DonutsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_infos': typeof InfosRouteRouteWithChildren
   '/donuts': typeof DonutsRouteRouteWithChildren
+  '/_infos/about': typeof InfosAboutRoute
+  '/_infos/privacy': typeof InfosPrivacyRoute
   '/donuts/': typeof DonutsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/donuts' | '/donuts/'
+  fullPaths: '/' | '/donuts' | '/about' | '/privacy' | '/donuts/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/donuts'
-  id: '__root__' | '/' | '/donuts' | '/donuts/'
+  to: '/' | '/about' | '/privacy' | '/donuts'
+  id:
+    | '__root__'
+    | '/'
+    | '/_infos'
+    | '/donuts'
+    | '/_infos/about'
+    | '/_infos/privacy'
+    | '/donuts/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  InfosRouteRoute: typeof InfosRouteRouteWithChildren
   DonutsRouteRoute: typeof DonutsRouteRouteWithChildren
 }
 
@@ -64,6 +96,13 @@ declare module '@tanstack/react-router' {
       path: '/donuts'
       fullPath: '/donuts'
       preLoaderRoute: typeof DonutsRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_infos': {
+      id: '/_infos'
+      path: ''
+      fullPath: ''
+      preLoaderRoute: typeof InfosRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/': {
@@ -80,8 +119,36 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DonutsIndexRouteImport
       parentRoute: typeof DonutsRouteRoute
     }
+    '/_infos/privacy': {
+      id: '/_infos/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof InfosPrivacyRouteImport
+      parentRoute: typeof InfosRouteRoute
+    }
+    '/_infos/about': {
+      id: '/_infos/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof InfosAboutRouteImport
+      parentRoute: typeof InfosRouteRoute
+    }
   }
 }
+
+interface InfosRouteRouteChildren {
+  InfosAboutRoute: typeof InfosAboutRoute
+  InfosPrivacyRoute: typeof InfosPrivacyRoute
+}
+
+const InfosRouteRouteChildren: InfosRouteRouteChildren = {
+  InfosAboutRoute: InfosAboutRoute,
+  InfosPrivacyRoute: InfosPrivacyRoute,
+}
+
+const InfosRouteRouteWithChildren = InfosRouteRoute._addFileChildren(
+  InfosRouteRouteChildren,
+)
 
 interface DonutsRouteRouteChildren {
   DonutsIndexRoute: typeof DonutsIndexRoute
@@ -97,6 +164,7 @@ const DonutsRouteRouteWithChildren = DonutsRouteRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  InfosRouteRoute: InfosRouteRouteWithChildren,
   DonutsRouteRoute: DonutsRouteRouteWithChildren,
 }
 export const routeTree = rootRouteImport
