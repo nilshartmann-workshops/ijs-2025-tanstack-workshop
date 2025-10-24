@@ -13,6 +13,7 @@ import { Route as DonutsRouteRouteImport } from './routes/donuts/route'
 import { Route as InfosRouteRouteImport } from './routes/_infos/route'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DonutsIndexRouteImport } from './routes/donuts/index'
+import { Route as DonutsDonutIdRouteImport } from './routes/donuts/$donutId'
 import { Route as InfosPrivacyRouteImport } from './routes/_infos/privacy'
 import { Route as InfosAboutRouteImport } from './routes/_infos/about'
 
@@ -35,6 +36,11 @@ const DonutsIndexRoute = DonutsIndexRouteImport.update({
   path: '/',
   getParentRoute: () => DonutsRouteRoute,
 } as any)
+const DonutsDonutIdRoute = DonutsDonutIdRouteImport.update({
+  id: '/$donutId',
+  path: '/$donutId',
+  getParentRoute: () => DonutsRouteRoute,
+} as any)
 const InfosPrivacyRoute = InfosPrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
@@ -51,12 +57,14 @@ export interface FileRoutesByFullPath {
   '/donuts': typeof DonutsRouteRouteWithChildren
   '/about': typeof InfosAboutRoute
   '/privacy': typeof InfosPrivacyRoute
+  '/donuts/$donutId': typeof DonutsDonutIdRoute
   '/donuts/': typeof DonutsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof InfosAboutRoute
   '/privacy': typeof InfosPrivacyRoute
+  '/donuts/$donutId': typeof DonutsDonutIdRoute
   '/donuts': typeof DonutsIndexRoute
 }
 export interface FileRoutesById {
@@ -66,13 +74,20 @@ export interface FileRoutesById {
   '/donuts': typeof DonutsRouteRouteWithChildren
   '/_infos/about': typeof InfosAboutRoute
   '/_infos/privacy': typeof InfosPrivacyRoute
+  '/donuts/$donutId': typeof DonutsDonutIdRoute
   '/donuts/': typeof DonutsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/donuts' | '/about' | '/privacy' | '/donuts/'
+  fullPaths:
+    | '/'
+    | '/donuts'
+    | '/about'
+    | '/privacy'
+    | '/donuts/$donutId'
+    | '/donuts/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/about' | '/privacy' | '/donuts'
+  to: '/' | '/about' | '/privacy' | '/donuts/$donutId' | '/donuts'
   id:
     | '__root__'
     | '/'
@@ -80,6 +95,7 @@ export interface FileRouteTypes {
     | '/donuts'
     | '/_infos/about'
     | '/_infos/privacy'
+    | '/donuts/$donutId'
     | '/donuts/'
   fileRoutesById: FileRoutesById
 }
@@ -119,6 +135,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DonutsIndexRouteImport
       parentRoute: typeof DonutsRouteRoute
     }
+    '/donuts/$donutId': {
+      id: '/donuts/$donutId'
+      path: '/$donutId'
+      fullPath: '/donuts/$donutId'
+      preLoaderRoute: typeof DonutsDonutIdRouteImport
+      parentRoute: typeof DonutsRouteRoute
+    }
     '/_infos/privacy': {
       id: '/_infos/privacy'
       path: '/privacy'
@@ -151,10 +174,12 @@ const InfosRouteRouteWithChildren = InfosRouteRoute._addFileChildren(
 )
 
 interface DonutsRouteRouteChildren {
+  DonutsDonutIdRoute: typeof DonutsDonutIdRoute
   DonutsIndexRoute: typeof DonutsIndexRoute
 }
 
 const DonutsRouteRouteChildren: DonutsRouteRouteChildren = {
+  DonutsDonutIdRoute: DonutsDonutIdRoute,
   DonutsIndexRoute: DonutsIndexRoute,
 }
 
