@@ -10,10 +10,10 @@ export default function DonutDetail({ donut }: DonutDetailProps) {
     <div className={"DonutDetail"}>
       <Donut donut={donut} />
 
-      {/* <div className={"CommentList"}>*/}
-      {/*  <h1>What the Snackers Say</h1>*/}
-      {/*  <CommentList donutId={donut.id} />*/}
-      {/* </div>*/}
+      <div className={"CommentList"}>
+        <h1>What the Snackers Say</h1>
+        <CommentList donutId={donut.id} />
+      </div>
     </div>
   );
 }

@@ -58,7 +58,11 @@ function RouteComponent() {
         <DonutList donuts={donuts} />
         {isFetching && <DonutListFetchingIndicator />}
       </div>
-      <FavList favIds={["1", "2"]} />
+      {/*
+         DISABLE FavList temporarily,
+         because otherwise cache prepulation can be confusing
+      */}
+      {/* <FavList favIds={["1", "2"]} />*/}
     </div>
   );
 }

@@ -40,10 +40,19 @@ export const fetchDonutListOpts = (orderBy: FetchDonutListOptsArgs = "") =>
       // 🤔 what happens, when we slow down here?
       // 🤔 what happens, when we slow down here AND RE-ORDER the list
       const response = await ky
-        .get(
-          "http://localhost:7200/api/donuts?orderBy=" + orderBy + "&slow=2000",
-        )
+        .get("http://localhost:7200/api/donuts?orderBy=" + orderBy + "&slow=0")
         .json();
       return DonutDtoList.parse(response);
+    },
+  });
+
+export const fetchCommentsOpts = (donutId: string) =>
+  queryOptions({
+    queryKey: ["donuts", "detail", donutId, "comments"],
+    async queryFn() {
+      const r = await ky
+        .get(`http://localhost:7200/api/donuts/${donutId}/comments`)
+        .json();
+      return DonutCommentDtoList.parse(r);
     },
   });
