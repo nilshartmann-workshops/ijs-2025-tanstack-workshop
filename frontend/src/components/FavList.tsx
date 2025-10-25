@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import FavDonut from "@/components/FavDonut.tsx";
 import LoadingIndicator from "@/components/LoadingIndicator.tsx";
+import FavDonutFallback from "@/components/FavDonutFallback.tsx";
 
 type FavListProps = {
   favIds?: string[];
@@ -14,13 +15,12 @@ export default function FavList({ favIds }: FavListProps) {
          -> look at network tab: what happens
          -> what happen in our cache
         */}
-      <Suspense fallback={<LoadingIndicator />}>
-        {favIds?.map((id) => (
-          <div key={id}>
-            <FavDonut donutId={id} />
-          </div>
-        ))}
-      </Suspense>
+      {favIds?.map((id) => (
+        // OPTION 2: Wait for each individually
+        <Suspense fallback={<FavDonutFallback />} key={id}>
+          <FavDonut donutId={id} />
+        </Suspense>
+      ))}
     </div>
   );
 }
