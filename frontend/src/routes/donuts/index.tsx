@@ -4,6 +4,7 @@ import { z } from "zod";
 import { fetchDonutListOpts } from "@/queries.ts";
 import DonutList from "@/components/DonutList.tsx";
 import FavList from "@/components/FavList.tsx";
+import LoadingIndicator from "@/components/LoadingIndicator.tsx";
 
 const DonutListSearchParams = z.object({
   orderBy: z.enum(["name", "likes"]).optional(),
@@ -12,6 +13,7 @@ const DonutListSearchParams = z.object({
 export const Route = createFileRoute("/donuts/")({
   component: RouteComponent,
   validateSearch: DonutListSearchParams,
+  pendingComponent: () => <LoadingIndicator />,
 });
 
 function RouteComponent() {
