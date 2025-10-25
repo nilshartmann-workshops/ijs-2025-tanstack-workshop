@@ -12,3 +12,12 @@ const ky = _ky.extend({
   retry: 0,
   timeout: 5000,
 });
+
+export const fetchDonutListOpts = () =>
+  queryOptions({
+    queryKey: ["donuts", "list"],
+    async queryFn() {
+      const response = await ky.get("http://localhost:7200/api/donuts").json();
+      return DonutDtoList.parse(response);
+    },
+  });
