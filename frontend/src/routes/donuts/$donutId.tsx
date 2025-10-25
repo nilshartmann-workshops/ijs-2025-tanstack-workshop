@@ -25,12 +25,13 @@ export const Route = createFileRoute("/donuts/$donutId")({
     // As both took ~2000ms, we don't see the loading indicator
     // for CommentList anymore... 🥳
   },
-  head({ params }) {
+  head({ params, loaderData }) {
     return {
       meta: [
         {
           // TypeSafe!
-          title: "Donut " + params.donutId,
+          // here we have access to loaderdata
+          title: loaderData?.name + " Donutigram",
         },
       ],
     };
