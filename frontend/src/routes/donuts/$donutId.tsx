@@ -1,4 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useParams } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { fetchDonutDetailsOpts } from "@/queries.ts";
+import DonutDetail from "@/components/DonutDetail.tsx";
 
 export const Route = createFileRoute("/donuts/$donutId")({
   head({ params }) {
@@ -16,6 +19,8 @@ export const Route = createFileRoute("/donuts/$donutId")({
 
 function RouteComponent() {
   const { donutId } = Route.useParams();
+
+  const { data: donut } = useSuspenseQuery(fetchDonutDetailsOpts(donutId));
   //         ^---- TypeSafe!
-  return <div>Hello Donut with Id {donutId}</div>;
+  return <DonutDetail donut={donut} />;
 }
