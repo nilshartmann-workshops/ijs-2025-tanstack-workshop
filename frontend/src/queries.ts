@@ -14,6 +14,27 @@ const ky = _ky.extend({
   timeout: 5000,
 });
 
+const loadSingleDonut = createServerFn({ method: "GET" })
+  .inputValidator((data) => {
+    if (typeof data !== "string") {
+      throw new Error("Please specify donutId");
+    }
+    return data;
+  })
+  .handler(async ({ data: donutId }) => {
+    try {
+      const response = await ky
+        .get(`http://localhost:7200/api/donuts/${donutId}?slow=r10`)
+        .json();
+      return DonutDto.parse(response);
+    } catch (err) {
+      if (err instanceof HTTPError && err.response?.status === 404) {
+        throw notFound();
+      }
+      throw err;
+    }
+  });
+
 export const fetchDonutDetailsOpts = (donutId: string) =>
   queryOptions({
     queryKey: ["donuts", "details", donutId],
@@ -29,18 +50,12 @@ export const fetchDonutDetailsOpts = (donutId: string) =>
     //     -> but we introduced a waterfall 😱
     //     🕵️‍♂️ (look at the network tab => comments are still loaded and rendered
     //         on server, request stays open)
+    // WHERE IS OUR REQUEST EXECUTED?
+    //  -> loader are isomorphic
+    //  -> components are rendered both at server and client
+    //  -> using a server function, we can be sure that we're on the serverside
     async queryFn() {
-      try {
-        const response = await ky
-          .get(`http://localhost:7200/api/donuts/${donutId}?slow=r10`)
-          .json();
-        return DonutDto.parse(response);
-      } catch (err) {
-        if (err instanceof HTTPError && err.response?.status === 404) {
-          throw notFound();
-        }
-        throw err;
-      }
+      return loadSingleDonut({ data: donutId });
     },
   });
 
