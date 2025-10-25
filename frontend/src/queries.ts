@@ -23,6 +23,11 @@ export const fetchDonutDetailsOpts = (donutId: string) =>
     //    -> make experiments with Suspense
     //       -> around the whole list
     //       -> around a single entity
+    // -> loading donut detail routes takes forever
+    //     -> we could add pending component,
+    //     -> but we introduced a waterfall 😱
+    //     🕵️‍♂️ (look at the network tab => comments are still loaded and rendered
+    //         on server, request stays open)
     async queryFn() {
       const response = await ky
         .get(`http://localhost:7200/api/donuts/${donutId}?slow=r2000`)
@@ -51,7 +56,9 @@ export const fetchCommentsOpts = (donutId: string) =>
     queryKey: ["donuts", "detail", donutId, "comments"],
     async queryFn() {
       const r = await ky
-        .get(`http://localhost:7200/api/donuts/${donutId}/comments`)
+        // we now wait 4000ms for the whole page,
+        // even a suspense bounday helps a little
+        .get(`http://localhost:7200/api/donuts/${donutId}/comments?slow=2000`)
         .json();
       return DonutCommentDtoList.parse(r);
     },
