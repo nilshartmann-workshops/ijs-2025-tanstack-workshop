@@ -14,6 +14,9 @@ interface MyRouterContext {
 }
 
 export const Route = createRootRouteWithContext<MyRouterContext>()({
+  notFoundComponent: () => {
+    return <div>Page not found 🥺</div>;
+  },
   head: () => ({
     meta: [
       {

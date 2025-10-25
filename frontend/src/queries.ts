@@ -29,10 +29,17 @@ export const fetchDonutDetailsOpts = (donutId: string) =>
     //     🕵️‍♂️ (look at the network tab => comments are still loaded and rendered
     //         on server, request stays open)
     async queryFn() {
-      const response = await ky
-        .get(`http://localhost:7200/api/donuts/${donutId}?slow=r2000`)
-        .json();
-      return DonutDto.parse(response);
+      try {
+        const response = await ky
+          .get(`http://localhost:7200/api/donuts/${donutId}?slow=r10`)
+          .json();
+        return DonutDto.parse(response);
+      } catch (err) {
+        if (err instanceof HTTPError && err.response?.status === 404) {
+          throw notFound();
+        }
+        throw err;
+      }
     },
   });
 
@@ -58,7 +65,7 @@ export const fetchCommentsOpts = (donutId: string) =>
       const r = await ky
         // we now wait 4000ms for the whole page,
         // even a suspense bounday helps a little
-        .get(`http://localhost:7200/api/donuts/${donutId}/comments?slow=2000`)
+        .get(`http://localhost:7200/api/donuts/${donutId}/comments?slow=100`)
         .json();
       return DonutCommentDtoList.parse(r);
     },

@@ -7,10 +7,12 @@ import {
 } from "@/queries.ts";
 import DonutDetail from "@/components/DonutDetail.tsx";
 import LoadingIndicator from "@/components/LoadingIndicator.tsx";
+import DonutNotFound from "@/routes/donuts/-DonutNotFound.tsx";
 
 export const Route = createFileRoute("/donuts/$donutId")({
   // Not bad, user has feedback, but does not help with
   //   request waterfall (donut detail -> comment list)
+  notFoundComponent: DonutNotFound,
   pendingComponent: LoadingIndicator,
   async loader({ params, context }) {
     // beware of the order!
