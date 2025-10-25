@@ -38,9 +38,10 @@ export const fetchDonutListOpts = (orderBy: FetchDonutListOptsArgs = "") =>
     queryKey: ["donuts", "list", { orderBy }],
     async queryFn() {
       // 🤔 what happens, when we slow down here?
+      // 🤔 what happens, when we slow down here AND RE-ORDER the list
       const response = await ky
         .get(
-          "http://localhost:7200/api/donuts?orderBy=" + orderBy + "&slow=100",
+          "http://localhost:7200/api/donuts?orderBy=" + orderBy + "&slow=2000",
         )
         .json();
       return DonutDtoList.parse(response);

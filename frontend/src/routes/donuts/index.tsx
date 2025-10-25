@@ -6,6 +6,7 @@ import { fetchDonutListOpts } from "@/queries.ts";
 import DonutList from "@/components/DonutList.tsx";
 import FavList from "@/components/FavList.tsx";
 import LoadingIndicator from "@/components/LoadingIndicator.tsx";
+import DonutListFetchingIndicator from "@/components/DonutListFetchingIndicator.tsx";
 
 const DonutListSearchParams = z.object({
   orderBy: z.enum(["name", "likes"]).optional(),
@@ -26,7 +27,12 @@ export const Route = createFileRoute("/donuts/")({
 function RouteComponent() {
   // 🤔 what happens when we add an invalid 'orderBy' to our url?
   const { orderBy } = Route.useSearch();
-  const { data: donuts } = useSuspenseQuery(fetchDonutListOpts(orderBy));
+
+  // isFetching returns true when data is in the cached but it's
+  //  re-fetched
+  const { data: donuts, isFetching } = useSuspenseQuery(
+    fetchDonutListOpts(orderBy),
+  );
 
   return (
     <div className={"DonutListRouteComponent"}>
@@ -48,7 +54,10 @@ function RouteComponent() {
           Likes
         </Link>
       </div>
-      <DonutList donuts={donuts} />
+      <div className={"relative"}>
+        <DonutList donuts={donuts} />
+        {isFetching && <DonutListFetchingIndicator />}
+      </div>
       <FavList favIds={["1", "2"]} />
     </div>
   );
