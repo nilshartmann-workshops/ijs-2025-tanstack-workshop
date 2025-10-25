@@ -24,11 +24,15 @@ export const fetchDonutDetailsOpts = (donutId: string) =>
     },
   });
 
-export const fetchDonutListOpts = () =>
+type FetchDonutListOptsArgs = "" | "name" | "likes";
+
+export const fetchDonutListOpts = (orderBy: FetchDonutListOptsArgs = "") =>
   queryOptions({
-    queryKey: ["donuts", "list"],
+    queryKey: ["donuts", "list", { orderBy }],
     async queryFn() {
-      const response = await ky.get("http://localhost:7200/api/donuts").json();
+      const response = await ky
+        .get("http://localhost:7200/api/donuts?orderBy=" + orderBy)
+        .json();
       return DonutDtoList.parse(response);
     },
   });
