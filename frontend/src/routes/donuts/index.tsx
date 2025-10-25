@@ -3,6 +3,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import { fetchDonutListOpts } from "@/queries.ts";
 import DonutList from "@/components/DonutList.tsx";
+import FavList from "@/components/FavList.tsx";
 
 const DonutListSearchParams = z.object({
   orderBy: z.enum(["name", "likes"]).optional(),
@@ -39,6 +40,7 @@ function RouteComponent() {
         </Link>
       </div>
       <DonutList donuts={donuts} />
+      <FavList favIds={["1", "2"]} />
     </div>
   );
 }
