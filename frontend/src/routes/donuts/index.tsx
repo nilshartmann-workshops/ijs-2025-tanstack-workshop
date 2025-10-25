@@ -13,6 +13,12 @@ const DonutListSearchParams = z.object({
 export const Route = createFileRoute("/donuts/")({
   component: RouteComponent,
   validateSearch: DonutListSearchParams,
+  // 🤔 what happens when we move back- and forth (list <-> detail)
+  //    -> suddenly it's fast!
+  //    -> enable devtools and inspect cache
+  //    -> where is cache populated? where are requests executed?
+  //        -> initial: on server!
+  //        -> cache content is streamed to client!
   pendingComponent: () => <LoadingIndicator />,
 });
 
