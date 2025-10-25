@@ -1,5 +1,6 @@
 import _ky, { HTTPError } from "ky";
 import {
+  mutationOptions,
   queryOptions,
   useMutation,
   useQueryClient,
@@ -70,3 +71,39 @@ export const fetchCommentsOpts = (donutId: string) =>
       return DonutCommentDtoList.parse(r);
     },
   });
+
+export const useLikeMutation = (donutId: string) => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    async mutationFn() {
+      const response = await ky
+        .put(`http://localhost:7200/api/donuts/${donutId}/likes?slow=2000`)
+        .json();
+      return DonutDto.parse(response);
+    },
+    onSuccess(newValue) {
+      // option 1: invalidate detail query
+      // queryClient.invalidateQueries({
+      //   queryKey: fetchDonutDetailOpts(donutId).queryKey,
+      // });
+
+      // option 2: update cache directly
+      queryClient.setQueryData(
+        fetchDonutDetailsOpts(donutId).queryKey,
+        (currentValue) => {
+          return newValue;
+        },
+      );
+
+      // invalidate the donut list
+      //  🤔 when does this query runs?
+      //     -> only when we navigate back to the "/donuts" route
+      //     -> (not immediately, but only when the query is needed!)
+      queryClient.invalidateQueries({
+        queryKey: fetchDonutListOpts().queryKey.slice(0, 2),
+        exact: false,
+      });
+    },
+  });
+};
