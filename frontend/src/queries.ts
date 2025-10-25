@@ -16,9 +16,16 @@ const ky = _ky.extend({
 export const fetchDonutDetailsOpts = (donutId: string) =>
   queryOptions({
     queryKey: ["donuts", "details", donutId],
+    // 🤔 what happen when we slowdown the detail request,
+    //    but make the list request faster
+    //     (note the "r" in our delay)
+    //    -> it holds back the whole page from rendering! 😱
+    //    -> make experiments with Suspense
+    //       -> around the whole list
+    //       -> around a single entity
     async queryFn() {
       const response = await ky
-        .get(`http://localhost:7200/api/donuts/${donutId}`)
+        .get(`http://localhost:7200/api/donuts/${donutId}?slow=r2000`)
         .json();
       return DonutDto.parse(response);
     },
@@ -33,7 +40,7 @@ export const fetchDonutListOpts = (orderBy: FetchDonutListOptsArgs = "") =>
       // 🤔 what happens, when we slow down here?
       const response = await ky
         .get(
-          "http://localhost:7200/api/donuts?orderBy=" + orderBy + "&slow=2000",
+          "http://localhost:7200/api/donuts?orderBy=" + orderBy + "&slow=100",
         )
         .json();
       return DonutDtoList.parse(response);

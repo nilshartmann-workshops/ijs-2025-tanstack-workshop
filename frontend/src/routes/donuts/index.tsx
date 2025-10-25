@@ -1,6 +1,7 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { z } from "zod";
+import { Suspense } from "react";
 import { fetchDonutListOpts } from "@/queries.ts";
 import DonutList from "@/components/DonutList.tsx";
 import FavList from "@/components/FavList.tsx";
